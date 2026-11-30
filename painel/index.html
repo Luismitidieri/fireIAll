@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>fireIAll · Painel do gateway</title>
+  <link rel="stylesheet" href="/painel.css">
+  <script defer src="/painel.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#visao" aria-label="fireIAll, visão geral">
+      <span class="brand-icon" aria-hidden="true">▥</span>
+      <span>fire<span class="brand-accent">IA</span>ll<small>Gateway</small></span>
+    </a>
+    <nav class="navigation" aria-label="Painel">
+      <p>Monitoramento</p>
+      <a class="nav-link" href="#visao"><span class="nav-icon" aria-hidden="true">▦</span>Visão geral</a>
+      <a class="nav-link" href="#trafego"><span class="nav-icon" aria-hidden="true">◫</span>Tráfego</a>
+      <a class="nav-link" href="#sites"><span class="nav-icon" aria-hidden="true">◎</span>Sites</a>
+      <a class="nav-link" href="#alertas"><span class="nav-icon" aria-hidden="true">◇</span>Alertas</a>
+      <p>Administração</p>
+      <a class="nav-link" href="#politicas"><span class="nav-icon" aria-hidden="true">▤</span>Políticas</a>
+    </nav>
+    <div class="side-footer">
+      <span class="status-dot" id="side-status"></span>
+      <div><strong>Fontes de dados</strong><small id="side-source">Carregando</small></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <div class="page-context"><span class="context-line"></span>PAINEL DO GATEWAY</div>
+        <h1 id="page-title">Visão geral</h1>
+        <p id="page-description">Acompanhe tráfego, alertas e alterações do gateway.</p>
+      </div>
+      <div class="header-actions">
+        <span class="mode-pill" id="mode" hidden>Demonstração</span>
+        <span class="live-pill" id="live-status" role="status"><i class="status-dot" aria-hidden="true"></i><span id="live-label">Conectando</span></span>
+        <button class="button refresh-button" id="refresh" type="button"><span aria-hidden="true">↻</span> Atualizar</button>
+      </div>
+    </header>
+
+    <div id="error-box" class="error-box" role="status" hidden></div>
+
+    <section id="monitoring" aria-label="Monitoramento">
+      <div class="metrics" id="metrics"></div>
+
+      <div class="chart-layout" id="chart-layout">
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="panel-heading">
+            <div><h2 id="chart-title">Tráfego do gateway</h2><p id="chart-description">Eventos registrados pelo nftables</p></div>
+            <div class="periods" id="periods" aria-label="Período">
+              <button type="button" data-period="5m">5 min</button>
+              <button type="button" data-period="1h">1 h</button>
+              <button type="button" data-period="6h">6 h</button>
+              <button type="button" data-period="24h" aria-pressed="true">24 h</button>
+              <button type="button" data-period="7d">7 d</button>
+            </div>
+          </div>
+          <div class="chart-legend" id="chart-legend" aria-label="Séries do gráfico"></div>
+          <div class="chart-area" id="chart-area">
+            <canvas id="traffic-chart" role="img" aria-label="Eventos permitidos e bloqueados por intervalo"></canvas>
+            <div class="chart-tip" id="chart-tip" hidden></div>
+          </div>
+          <div class="chart-foot"><span id="chart-source"></span><span id="chart-unit">Eventos amostrados</span></div>
+        </section>
+
+        <section class="panel alerts-panel" id="recent-alerts" aria-labelledby="alerts-title">
+          <div class="panel-heading"><div><h2 id="alerts-title">Alertas recentes</h2><p>Suricata e detecção de anomalias</p></div></div>
+          <div id="alert-list" class="alert-list"></div>
+          <a class="panel-link" href="#alertas">Ver todos os alertas</a>
+        </section>
+      </div>
+
+      <section class="panel event-panel" aria-labelledby="event-title">
+        <div class="panel-heading table-heading">
+          <div><h2 id="event-title">Atividade recente</h2><p id="event-caption">Registros das fontes do gateway</p></div>
+          <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="event-search" placeholder="Buscar IP ou evento" aria-label="Buscar por IP ou evento"></label>
+        </div>
+        <div class="filters" id="filters" aria-label="Filtrar eventos"></div>
+        <div class="table-scroll">
+          <table aria-labelledby="event-title">
+            <thead><tr><th>Horário</th><th>Tipo</th><th id="event-column">Evento</th><th>Origem</th><th>Destino</th><th id="source-column">Protocolo</th></tr></thead>
+            <tbody id="event-table"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="table-status"></span>
+          <div class="table-controls">
+            <label class="page-size">Linhas por página
+              <select id="page-size">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <div class="pagination"><button class="button" id="prev" type="button">Anterior</button><button class="button" id="next" type="button">Próxima</button></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="policies" hidden aria-label="Políticas">
+      <div class="panel policies-panel">
+        <div class="panel-heading"><div><h2>Histórico de revisões</h2><p>Alterações observadas nos arquivos de política.</p></div></div>
+        <div id="policy-list" class="policy-list"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer"><span id="updated"></span><span>fireIAll</span></footer>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="detail-heading"><div><p id="detail-type"></p><h2 id="detail-title"></h2></div><form method="dialog"><button class="button" type="submit">Fechar</button></form></div>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>

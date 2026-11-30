@@ -1,0 +1,14 @@
+# Use as mesmas interfaces configuradas em politica.nft.
+define ips_lan_if = "fia-lan"
+define ips_wan_if = "fia-wan"
+
+destroy table inet firewall_ia_suricata
+
+table inet firewall_ia_suricata {
+    chain inspecionar {
+        type filter hook forward priority 10; policy accept;
+
+        iifname $ips_lan_if oifname $ips_wan_if meta nfproto ipv4 counter queue flags bypass to 41
+        iifname $ips_wan_if oifname $ips_lan_if meta nfproto ipv4 counter queue flags bypass to 41
+    }
+}

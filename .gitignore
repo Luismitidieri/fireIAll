@@ -1,0 +1,37 @@
+# Capturas, dados de treino e resultados locais
+/dados-sites*/
+/dados-gateway/
+/dados-suricata/
+/captura-real/
+/historico/
+/recente/
+/treino/
+/calibracao/
+/avaliacao/
+*.log
+*.log.*
+*.pcap
+*.pcap.*
+*.pcapng
+*.pcapng.*
+eve.json
+*.jsonl
+*.jsonl.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Configuração local do DNS e credenciais
+/dns-local.conf
+/dns-teste.conf
+.env
+.env.*
+!.env.example
+
+# Python e macOS
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.DS_Store

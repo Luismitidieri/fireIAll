@@ -1,0 +1,45 @@
+# Interfaces, sub-rede e resolvedor do laboratório. Ajuste em um gateway dedicado.
+define lan_if = "fia-lan"
+define wan_if = "fia-wan"
+define lan_net = 192.0.2.0/24
+define dns_resolver = 198.51.100.2
+
+# Substitui a tabela do fireIAll em uma única transação.
+destroy table inet firewall_ia
+
+table inet firewall_ia {
+    counter web_aceito {}
+    counter dns_aceito {}
+    counter fluxo_aceito {}
+    counter encaminhamento_bloqueado {}
+    counter nat_lan {}
+
+    chain aceitar_web {
+        limit rate 5/second burst 10 packets log prefix "FIA_ALLOW_WEB " level info
+        counter name web_aceito accept
+    }
+
+    chain aceitar_dns {
+        limit rate 5/second burst 10 packets log prefix "FIA_ALLOW_DNS " level info
+        counter name dns_aceito accept
+    }
+
+    chain encaminhar {
+        type filter hook forward priority filter; policy drop;
+
+        iifname $lan_if oifname $wan_if ip saddr $lan_net ct state established,related counter name fluxo_aceito accept
+        iifname $wan_if oifname $lan_if ip daddr $lan_net ct state established,related counter name fluxo_aceito accept
+
+        iifname $lan_if oifname $wan_if ip saddr $lan_net ct state new tcp dport { 80, 443 } jump aceitar_web
+        iifname $lan_if oifname $wan_if ip saddr $lan_net ip daddr $dns_resolver ct state new udp dport 53 jump aceitar_dns
+        iifname $lan_if oifname $wan_if ip saddr $lan_net ip daddr $dns_resolver ct state new tcp dport 53 jump aceitar_dns
+
+        limit rate 5/second burst 10 packets log prefix "FIA_DROP_FORWARD " level info
+        counter name encaminhamento_bloqueado drop
+    }
+
+    chain traduzir_origem {
+        type nat hook postrouting priority srcnat; policy accept;
+        iifname $lan_if oifname $wan_if ip saddr $lan_net counter name nat_lan masquerade
+    }
+}
